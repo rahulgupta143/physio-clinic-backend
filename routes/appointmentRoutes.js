@@ -2,25 +2,23 @@ const express = require("express");
 const Appointment = require("../models/Appointment");
 const router = express.Router();
 
-router.post("/book", async (req, res) => {
+app.use(express.json()); // ensure JSON parsing
+
+app.post("/api/appointments/book", async (req, res) => {
+  console.log("BODY DATA 👉", req.body);
+
+  const { name, phone, problem, date } = req.body;
+  if (!name || !phone || !date) {
+    return res.status(400).json({ error: "Name, Phone & Date required" });
+  }
+
   try {
-    const { name, phone, problem, date } = req.body;
-
-    if (!name || !phone) {
-      return res.status(400).json({ message: "Name & Phone required" });
-    }
-
-    const appointment = new Appointment({
-      name,
-      phone,
-      problem,
-      date,
-    });
-
+    const appointment = new Appointment({ name, phone, problem, date });
     await appointment.save();
     res.status(201).json({ message: "Appointment Booked Successfully" });
   } catch (error) {
-    res.status(500).json({ message: "Server Error" });
+    console.log("SAVE ERROR 👉", error);
+    res.status(500).json({ error: "Failed to book appointment" });
   }
 });
 
