@@ -7,24 +7,33 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// Connect MongoDB
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => console.log("✅ MongoDB Connected"))
   .catch((err) => console.log("❌ Mongo Error", err));
 
+// Appointment Schema
 const appointmentSchema = new mongoose.Schema({
-  name: String,
-  phone: String,
+  name: { type: String, required: true },
+  phone: { type: String, required: true },
   problem: String,
-  date: String,
+  date: { type: String, required: true },
+  createdAt: { type: Date, default: Date.now },
 });
 
 const Appointment = mongoose.model("Appointment", appointmentSchema);
 
+// Routes
 app.post("/api/appointments/book", async (req, res) => {
-  console.log("BODY DATA 👉", req.body); // 👈 ADD THIS
+  console.log("BODY DATA 👉", req.body);
 
   try {
+    const { name, phone, date } = req.body;
+    if (!name || !phone || !date) {
+      return res.status(400).json({ error: "Name, Phone & Date required" });
+    }
+
     const appointment = new Appointment(req.body);
     await appointment.save();
     res.status(201).json({ message: "Appointment Booked Successfully" });
@@ -38,6 +47,6 @@ app.get("/", (req, res) => {
   res.send("Physio Backend Running");
 });
 
-app.listen(process.env.PORT, () => {
-  console.log(`🚀 Server running on port ${process.env.PORT}`);
-});
+// Use Render PORT
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
