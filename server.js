@@ -7,7 +7,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Connect MongoDB
+// MongoDB Connection
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => console.log("✅ MongoDB Connected"))
@@ -29,13 +29,14 @@ app.post("/api/appointments/book", async (req, res) => {
   console.log("BODY DATA 👉", req.body);
 
   try {
-    const { name, phone, date } = req.body;
+    const { name, phone, date, problem } = req.body;
     if (!name || !phone || !date) {
       return res.status(400).json({ error: "Name, Phone & Date required" });
     }
 
-    const appointment = new Appointment(req.body);
-    await appointment.save();
+    const appointment = new Appointment({ name, phone, date, problem });
+    const saved = await appointment.save();
+    console.log("SAVED DATA 👉", saved);
     res.status(201).json({ message: "Appointment Booked Successfully" });
   } catch (error) {
     console.log("SAVE ERROR 👉", error);
@@ -47,6 +48,6 @@ app.get("/", (req, res) => {
   res.send("Physio Backend Running");
 });
 
-// Use Render PORT
+// PORT
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
