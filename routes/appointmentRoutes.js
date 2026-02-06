@@ -2,8 +2,10 @@ const express = require("express");
 const Appointment = require("../models/Appointment");
 const router = express.Router();
 
-app.post("/api/appointments/book", async (req, res) => {
-  console.log("BODY DATA 👉", req.body); // check kya aa raha hai
+// POST: book appointment
+router.post("/book", async (req, res) => {
+  console.log("BODY DATA 👉", req.body);
+
   const { name, phone, date } = req.body;
   if (!name || !phone || !date) {
     console.log("Missing required fields!");
@@ -21,9 +23,14 @@ app.post("/api/appointments/book", async (req, res) => {
   }
 });
 
+// GET: get all appointments (for testing)
 router.get("/all", async (req, res) => {
-  const data = await Appointment.find().sort({ createdAt: -1 });
-  res.json(data);
+  try {
+    const data = await Appointment.find().sort({ createdAt: -1 });
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: "Failed to fetch appointments" });
+  }
 });
 
 module.exports = router;
